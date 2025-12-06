@@ -1,0 +1,60 @@
+openapi: 3.0.0
+info:
+  title: "Todo AI Chatbot API"
+  version: "1.0.0"
+  description: "API for the AI-powered conversational todo management feature."
+
+paths:
+  /api/{user_id}/chat:
+    post:
+      summary: "Send a message to the AI chatbot"
+      description: "Handles a user's conversational input, invokes the AI agent, and returns the assistant's response."
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema:
+            type: integer
+          description: "The ID of the user initiating the chat."
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  description: "The user's text message."
+                  example: "Add a task to buy milk"
+      responses:
+        "200":
+          description: "Successful response from the AI assistant."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    type: string
+                    example: "assistant"
+                  content:
+                    type: string
+                    example: "Okay, I've added 'buy milk' to your task list."
+        "401":
+          description: "Unauthorized. Invalid or missing authentication token."
+        "403":
+          description: "Forbidden. Authenticated user does not match user_id in path."
+        "500":
+          description: "Internal Server Error. Could be an issue with the AI agent or other backend services."
+        "503":
+          description: "Service Unavailable. A downstream dependency like the MCP server or OpenAI API may be down."
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
